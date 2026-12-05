@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mo.world</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#100d1d;color:white}
+header{text-align:center;padding:25px;background:linear-gradient(135deg,#5425a5,#21113e)}
+header h1{margin:0;font-size:32px}
+header p{color:#ddd0ff}
+.container{width:92%;max-width:750px;margin:20px auto}
+.info,.panel{background:#211a35;border:1px solid #49346d;border-radius:15px;padding:18px;margin-bottom:20px}
+.info{text-align:center}
+#clock{font-size:28px;color:#c7a5ff;font-weight:bold}
+#date{margin-top:8px;color:#ddd}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#211a35;border:1px solid #49346d;border-radius:15px;padding:22px 10px;text-align:center;cursor:pointer;font-size:18px}
+.card span{display:block;font-size:32px;margin-bottom:10px}
+.panel{display:none}
+h2{color:#c7a5ff;margin-top:0}
+button,input,textarea,select{font-family:Arial;font-size:16px}
+button{background:#7543c5;color:white;border:0;border-radius:9px;padding:11px 15px;margin:5px 2px;cursor:pointer}
+button:active{background:#925ee5}
+input,textarea,select{width:100%;padding:12px;border:1px solid #60458b;border-radius:9px;background:#151124;color:white;margin:7px 0}
+textarea{min-height:100px}
+.back{background:#393047}
+.item,.message{background:#302543;padding:12px;border-radius:9px;margin:8px 0;overflow-wrap:anywhere}
+.chat{background:#151124;border-radius:10px;padding:12px;min-height:100px;max-height:300px;overflow-y:auto;margin:12px 0}
+.answer{background:#49306d}
+.calc-display{background:#151124;padding:18px;border-radius:10px;font-size:28px;text-align:left;direction:ltr;min-height:65px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.calc-grid button{margin:0;padding:17px 5px;font-size:20px}
+.timer-box{background:#151124;border:1px solid #49346d;border-radius:14px;padding:18px;text-align:center;margin:15px 0}
+.timer-number{font-size:42px;font-weight:bold;color:#c7a5ff;direction:ltr}
+.timer-label{color:#ddd;margin:8px}
+.timer-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.timer-row input{margin:4px 0}
+.small{color:#b9a9d3;font-size:13px}
+footer{text-align:center;padding:25px;color:#9988b5}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Mo.world</h1>
+<p>My Personal Space</p>
+</header>
+
+<div class="container">
+
+<div class="info">
+<h2>Welcome to Mo.world 👑</h2>
+<div id="clock">--:--:--</div>
+<div id="date">جاري تحميل التاريخ...</div>
+</div>
+
+<div class="grid" id="home">
+<div class="card" onclick="openPanel('ai')"><span>🤖</span>Mo AI</div>
+<div class="card" onclick="openPanel('calculator')"><span>🧮</span>Calculator</div>
+<div class="card" onclick="openPanel('tasks')"><span>📝</span>My Tasks</div>
+<div class="card" onclick="openPanel('notes')"><span>📒</span>My Notes</div>
+<div class="card" onclick="openPanel('study')"><span>⏱️</span>Study Timer</div>
+</div>
+
+<!-- Calculator -->
+<section class="panel" id="calculator">
+<button class="back" onclick="goHome()">⬅ الرئيسية</button>
+<h2>الآلة الحاسبة</h2>
+<div class="calc-display" id="calcDisplay">0</div>
+<div class="calc-grid">
+<button onclick="calcClear()">C</button>
+<button onclick="calcOperator('/')">÷</button>
+<button onclick="calcOperator('*')">×</button>
+<button onclick="calcDelete()">⌫</button>
+<button onclick="calcDigit('7')">7</button>
+<button onclick="calcDigit('8')">8</button>
+<button onclick="calcDigit('9')">9</button>
+<button onclick="calcOperator('-')">−</button>
+<button onclick="calcDigit('4')">4</button>
+<button onclick="calcDigit('5')">5</button>
+<button onclick="calcDigit('6')">6</button>
+<button onclick="calcOperator('+')">+</button>
+<button onclick="calcDigit('1')">1</button>
+<button onclick="calcDigit('2')">2</button>
+<button onclick="calcDigit('3')">3</button>
+<button onclick="calcEqual()" style="grid-row:span 2">=</button>
+<button onclick="calcDigit('0')">0</button>
+<button onclick="calcDecimal()">.</button>
+</div>
+</section>
+
+<!-- Tasks -->
+<section class="panel" id="tasks">
+<button class="back" onclick="goHome()">⬅ الرئيسية</button>
+<h2>قائمة المهام</h2>
+<input id="taskInput" placeholder="اكتب المهمة هنا">
+<button onclick="addTask()">إضافة مهمة</button>
+<div id="taskList"></div>
+</section>
+
+<!-- Notes -->
+<section class="panel" id="notes">
+<button class="back" onclick="goHome()">⬅ الرئيسية</button>
+<h2>ملاحظاتي</h2>
+<textarea id="noteInput" placeholder="اكتب ملاحظتك هنا..."></textarea>
+<button onclick="addNote()">حفظ الملاحظة</button>
+<div id="noteList"></div>
+</section>
+
+<!-- Mo AI -->
+<section class="panel" id="ai">
+<button class="back" onclick="goHome()">⬅ الرئيسية</button>
+<h2>Mo AI 📚</h2>
+<p>مدرس مساعد لمواد تانية بكالوريا</p>
+<select id="subject">
+<option value="arabic">اللغة العربية</option>
+<option value="english">اللغة الإنجليزية</option>
+<option value="history">التاريخ</option>
+<option value="programming">البرمجة</option>
+</select>
+<div class="chat" id="chat">
+<div class="message answer">أهلاً بيك! أنا Mo AI. اختار المادة واسألني عن موضوع دراسي.</div>
+</div>
+<input id="question" placeholder="اكتب سؤالك هنا...">
+<button onclick="sendAI()">إرسال السؤال</button>
+<button onclick="clearChat()">مسح المحادثة</button>
+</section>
+
+<!-- Study Timer -->
+<section class="panel" id="study">
+<button class="back" onclick="goHome()">⬅ الرئيسية</button>
+<h2>⏱️ Study Timer</h2>
+<p>اختار المادة وحدد وقت المذاكرة والحل الخاص بيها.</p>
+
+<select id="timerSubject" onchange="changeTimerSubject()">
+<option value="arabic">اللغة العربية</option>
+<option value="english">اللغة الإنجليزية</option>
+<option value="history">التاريخ</option>
+<option value="programming">البرمجة</option>
+</select>
+
+<div class="timer-row">
+<div>
+<label>وقت المذاكرة بالدقائق</label>
+<input type="number" id="studyMinutes" min="1" max="600" value="60">
+</div>
+<div>
+<label>وقت الحل بالدقائق</label>
+<input type="number" id="solveMinutes" min="1" max="600" value="15">
+</div>
+</div>
+
+<button onclick="saveTimerSettings()">حفظ أوقات المادة</button>
+
+<div class="timer-box">
+<div id="timerPhase" class="timer-label">وقت المذاكرة</div>
+<div id="timerDisplay" class="timer-number">01:00:00</div>
+<div id="timerStatus" class="small">جاهز للبدء</div>
+<button onclick="startTimer()">▶ Start</button>
+<button onclick="pauseTimer()">⏸ Pause</button>
+<button onclick="resetTimer()">↻ Reset</button>
+</div>
+
+<div class="item">
+<strong>وقت المذاكرة المحدد:</strong>
+<span id="studySummary">60 دقيقة</span>
+</div>
+<div class="item">
+<strong>وقت الحل المحدد:</strong>
+<span id="solveSummary">15 دقيقة</span>
+</div>
+<div class="item">
+<strong>إجمالي وقت المذاكرة المنقضي:</strong>
+<span id="elapsedSummary">00:00:00</span>
+</div>
+<p class="small">كل مادة لها وقتها الخاص. عند تغيير المادة يتم إيقاف العداد الحالي مؤقتًا.</p>
+</section>
+
+</div>
+
+<footer>Made with ❤️ by Mo</footer>
+
+<script>
+/* Clock */
+function updateClock(){
+var now=new Date();
+document.getElementById("clock").textContent=now.toLocaleTimeString("ar-EG");
+document.getElementById("date").textContent=now.toLocaleDateString("ar-EG",{
+weekday:"long",year:"numeric",month:"long",day:"numeric"
+});
+}
+updateClock();
+setInterval(updateClock,1000);
+
+/* Navigation */
+function openPanel(name){
+document.getElementById("home").style.display="none";
+document.querySelectorAll(".panel").forEach(function(p){p.style.display="none";});
+document.getElementById(name).style.display="block";
+if(name==="study")renderTimer();
+}
+function goHome(){
+pauseTimer();
+document.querySelectorAll(".panel").forEach(function(p){p.style.display="none";});
+document.getElementById("home").style.display="grid";
+}
+
+/* Calculator */
+var calcFirst=null,calcOp=null,calcNewNumber=true;
+function calcShow(v){document.getElementById("calcDisplay").textContent=v;}
+function calcDigit(n){
+var d=document.getElementById("calcDisplay");
+if(calcNewNumber||d.textContent==="0"){d.textContent=n;calcNewNumber=false;}
+else d.textContent+=n;
+}
+function calcDecimal(){
+var d=document.getElementById("calcDisplay");
+if(calcNewNumber){d.textContent="0.";calcNewNumber=false;}
+else if(!d.textContent.includes("."))d.textContent+=".";
+}
+function calcOperator(op){
+calcFirst=Number(document.getElementById("calcDisplay").textContent);
+calcOp=op;calcNewNumber=true;
+}
+function calcEqual(){
+if(calcFirst===null||calcOp===null)return;
+var second=Number(document.getElementById("calcDisplay").textContent);
+var result;
+if(calcOp==="+")result=calcFirst+second;
+if(calcOp==="-")result=calcFirst-second;
+if(calcOp==="*")result=calcFirst*second;
+if(calcOp==="/"){
+if(second===0){calcShow("لا يمكن القسمة على صفر");calcClear();return;}
+result=calcFirst/second;
+}
+calcShow(String(Number(result.toFixed(8))));
+calcFirst=null;calcOp=null;calcNewNumber=true;
+}
+function calcClear(){calcFirst=null;calcOp=null;calcNewNumber=true;calcShow("0");}
+function calcDelete(){
+var d=document.getElementById("calcDisplay");
+if(calcNewNumber)return;
+d.textContent=d.textContent.length>1?d.textContent.slice(0,-1):"0";
+}
+
+/* Tasks */
+function getTasks(){
+try{return JSON.parse(localStorage.getItem("myTasks")||"[]");}
+catch(e){return [];}
+}
+function addTask(){
+var input=document.getElementById("taskInput"),v=input.value.trim();
+if(!v){alert("اكتب المهمة أولاً");return;}
+var tasks=getTasks();tasks.push(v);
+localStorage.setItem("myTasks",JSON.stringify(tasks));
+input.value="";showTasks();
+}
+function deleteTask(i){
+var tasks=getTasks();tasks.splice(i,1);
+localStorage.setItem("myTasks",JSON.stringify(tasks));showTasks();
+}
+function showTasks(){
+var list=document.getElementById("taskList");list.innerHTML="";
+getTasks().forEach(function(task,i){
+var item=document.createElement("div");item.className="item";
+var t=document.createElement("span");t.textContent=task;
+var b=document.createElement("button");b.textContent="حذف";
+b.onclick=function(){deleteTask(i);};
+item.appendChild(t);item.appendChild(b);list.appendChild(item);
+});
+}
+
+/* Notes */
+function getNotes(){
+try{return JSON.parse(localStorage.getItem("myNotes")||"[]");}
+catch(e){return [];}
+}
+function addNote(){
+var input=document.getElementById("noteInput"),v=input.value.trim();
+if(!v){alert("اكتب الملاحظة أولاً");return;}
+var notes=getNotes();notes.push(v);
+localStorage.setItem("myNotes",JSON.stringify(notes));
+input.value="";showNotes();
+}
+function deleteNote(i){
+var notes=getNotes();notes.splice(i,1);
+localStorage.setItem("myNotes",JSON.stringify(notes));showNotes();
+}
+function showNotes(){
+var list=document.getElementById("noteList");list.innerHTML="";
+getNotes().forEach(function(note,i){
+var item=document.createElement("div");item.className="item";
+var t=document.createElement("p");t.textContent=note;
+var b=document.createElement("button");b.textContent="حذف";
+b.onclick=function(){deleteNote(i);};
+item.appendChild(t);item.appendChild(b);list.appendChild(item);
+});
+}
+
+/* Mo AI - offline study library */
+var studyLibrary={
+arabic:[
+{words:["النعت"],answer:"النعت تابع يوضح صفة في الاسم الذي قبله، ويسمى الاسم قبله منعوتًا. مثال: قرأت كتابًا مفيدًا."},
+{words:["البدل"],answer:"البدل تابع يوضح المقصود من الاسم الذي قبله. مثال: جاء الطالب محمد."},
+{words:["الممنوع من الصرف"],answer:"الممنوع من الصرف اسم لا يقبل التنوين، ويجر بالفتحة بدل الكسرة في حالات معينة."},
+{words:["الأسماء الخمسة"],answer:"الأسماء الخمسة: أب، أخ، حم، فو، ذو. ترفع بالواو وتنصب بالألف وتجر بالياء بشروط."},
+{words:["التشبيه"],answer:"التشبيه مشاركة شيء لشيء آخر في صفة. أركانه: المشبه والمشبه به والأداة ووجه الشبه."},
+{words:["الاستعارة"],answer:"الاستعارة تشبيه حذف أحد طرفيه. مثال: ابتسمت السماء."}
+],
+english:[
+{words:["present simple","المضارع البسيط"],answer:"Present Simple: نستخدمه للعادات والحقائق. مع He/She/It نضيف s أو es غالبًا."},
+{words:["present continuous","المضارع المستمر"],answer:"Present Continuous: am/is/are + verb-ing. مثال: She is studying now."},
+{words:["past simple","الماضي البسيط"],answer:"Past Simple: نستخدمه لحدث انتهى في الماضي. مثال: I visited my uncle yesterday."},
+{words:["passive","المبني للمجهول"],answer:"Passive Voice: المفعول به يصبح في بداية الجملة، ثم فعل be المناسب + التصريف الثالث."},
+{words:["because"],answer:"Because معناها لأن، وتأتي قبل السبب."},
+{words:["although"],answer:"Although معناها بالرغم من أن، وتستخدم للتعبير عن التضاد."}
+],
+history:[
+{words:["البطالمة"],answer:"حكم البطالمة مصر بعد دخول الإسكندر الأكبر، وأسس بطليموس الأول الأسرة البطلمية."},
+{words:["الرومان"],answer:"دخلت مصر تحت الحكم الروماني سنة 30 ق.م بعد هزيمة كليوباترا السابعة وأنطونيوس."},
+{words:["الإسكندر"],answer:"دخل الإسكندر الأكبر مصر سنة 332 ق.م، وأسس مدينة الإسكندرية."}
+],
+programming:[
+{words:["html"],answer:"HTML لغة بناء هيكل صفحات الويب، ونستخدمها للعناوين والفقرات والصور والروابط."},
+{words:["css"],answer:"CSS مسؤولة عن تنسيق صفحات الويب مثل الألوان والخطوط والأحجام."},
+{words:["javascript","جافاسكريبت"],answer:"JavaScript لغة برمجة تضيف التفاعل إلى صفحات الويب."},
+{words:["variable","المتغير"],answer:"المتغير مكان لتخزين قيمة يمكن استخدامها في البرنامج."},
+{words:["function","الدالة"],answer:"الدالة مجموعة من الأوامر تنفذ مهمة معينة ويمكن استدعاؤها عند الحاجة."}
+]
+};
+function addMessage(text,type){
+var chat=document.getElementById("chat"),m=document.createElement("div");
+m.className="message "+(type||"");m.textContent=text;
+chat.appendChild(m);chat.scrollTop=chat.scrollHeight;
+}
+function sendAI(){
+var input=document.getElementById("question"),q=input.value.trim();
+var subject=document.getElementById("subject").value;
+if(!q){alert("اكتب سؤالك أولاً");return;}
+addMessage("أنت: "+q,"");input.value="";
+var lessons=studyLibrary[subject],found=null;
+for(var i=0;i<lessons.length;i++){
+for(var j=0;j<lessons[i].words.length;j++){
+if(q.toLowerCase().includes(lessons[i].words[j].toLowerCase())){
+found=lessons[i];break;
+}
+}
+if(found)break;
+}
+if(found)addMessage("Mo AI: "+found.answer,"answer");
+else addMessage("Mo AI: مش لاقي شرحًا جاهزًا للسؤال ده في مكتبتي الحالية. جرّب اسم القاعدة أو الدرس بشكل أوضح. أنا حاليًا مساعد بسيط يعمل بدون إنترنت.","answer");
+}
+function clearChat(){
+document.getElementById("chat").innerHTML="";
+addMessage("تم مسح المحادثة. اسألني سؤالًا جديدًا!","answer");
+}
+
+/* Study Timer */
+var subjectNames={
+arabic:"اللغة العربية",
+english:"اللغة الإنجليزية",
+history:"التاريخ",
+programming:"البرمجة"
+};
+
+function defaultTimer(){
+return {
+studyTotal:3600,
+solveTotal:900,
+phase:"study",
+remaining:3600,
+elapsed:0,
+running:false,
+completed:false
+};
+}
+
+var timers={};
+try{
+timers=JSON.parse(localStorage.getItem("moStudyTimers")||"{}");
+}catch(e){timers={};}
+
+Object.keys(subjectNames).forEach(function(key){
+if(!timers[key])timers[key]=defaultTimer();
+timers[key].running=false;
+});
+
+var activeSubject="arabic";
+var timerInterval=null;
+
+function saveAllTimers(){
+localStorage.setItem("moStudyTimers",JSON.stringify(timers));
+}
+
+function formatTime(seconds){
+seconds=Math.max(0,Math.floor(seconds));
+var h=Math.floor(seconds/3600);
+var m=Math.floor((seconds%3600)/60);
+var s=seconds%60;
+return [h,m,s].map(function(n){return String(n).padStart(2,"0");}).join(":");
+}
+
+function changeTimerSubject(){
+pauseTimer();
+activeSubject=document.getElementById("timerSubject").value;
+renderTimer();
+}
+
+function renderTimer(){
+var t=timers[activeSubject];
+document.getElementById("studyMinutes").value=Math.round(t.studyTotal/60);
+document.getElementById("solveMinutes").value=Math.round(t.solveTotal/60);
+document.getElementById("timerPhase").textContent=
+t.phase==="study"?"📖 وقت المذاكرة":"✍️ وقت الحل";
+document.getElementById("timerDisplay").textContent=formatTime(t.remaining);
+document.getElementById("timerStatus").textContent=
+t.completed?"انتهت جلسة المادة! أحسنت 👏":
+t.running?"العداد يعمل الآن":
+t.remaining===t.studyTotal&&t.elapsed===0?"جاهز للبدء":"متوقف مؤقتًا";
+document.getElementById("studySummary").textContent=Math.round(t.studyTotal/60)+" دقيقة";
+document.getElementById("solveSummary").textContent=Math.round(t.solveTotal/60)+" دقيقة";
+document.getElementById("elapsedSummary").textContent=formatTime(t.elapsed);
+}
+
+function saveTimerSettings(){
+var study=Number(document.getElementById("studyMinutes").value);
+var solve=Number(document.getElementById("solveMinutes").value);
+if(!Number.isFinite(study)||!Number.isFinite(solve)||study<1||solve<1||study>600||solve>600){
+alert("اكتب وقتًا صحيحًا من دقيقة إلى 600 دقيقة.");
+return;
+}
+pauseTimer();
+var t=timers[activeSubject];
+t.studyTotal=study*60;
+t.solveTotal=solve*60;
+t.phase="study";
+t.remaining=t.studyTotal;
+t.elapsed=0;
+t.completed=false;
+saveAllTimers();
+renderTimer();
+alert("تم حفظ أوقات "+subjectNames[activeSubject]);
+}
+
+function startTimer(){
+var t=timers[activeSubject];
+if(t.completed){alert("اضغط Reset لبدء جلسة جديدة.");return;}
+if(t.running)return;
+t.running=true;
+saveAllTimers();
+document.getElementById("timerStatus").textContent="العداد يعمل الآن";
+if(timerInterval)clearInterval(timerInterval);
+timerInterval=setInterval(timerTick,1000);
+renderTimer();
+}
+
+function pauseTimer(){
+var t=timers[activeSubject];
+if(t)t.running=false;
+if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+saveAllTimers();
+if(document.getElementById("timerDisplay"))renderTimer();
+}
+
+function resetTimer(){
+pauseTimer();
+var t=timers[activeSubject];
+t.phase="study";
+t.remaining=t.studyTotal;
+t.elapsed=0;
+t.completed=false;
+saveAllTimers();
+renderTimer();
+}
+
+function timerTick(){
+var t=timers[activeSubject];
+if(!t||!t.running)return;
+
+if(t.remaining>0){
+t.remaining--;
+if(t.phase==="study")t.elapsed++;
+}else{
+if(t.phase==="study"){
+t.phase="solve";
+t.remaining=t.solveTotal;
+}else{
+t.running=false;
+t.completed=true;
+clearInterval(timerInterval);
+timerInterval=null;
+alert("أحسنت! انتهى وقت المذاكرة والحل لمادة "+subjectNames[activeSubject]);
+}
+}
+saveAllTimers();
+renderTimer();
+}
+
+showTasks();
+showNotes();
+saveAllTimers();
+</script>
+
+</body>
+</html>
